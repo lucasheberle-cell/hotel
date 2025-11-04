@@ -1,0 +1,274 @@
+{
+  "version": "3.3.2",
+  "type": "logical",
+  "name": "Hotel - Sistema de Gerenciamento de Hóspedes",
+  "entities": [
+    {
+      "name": "Hospede",
+      "attributes": [
+        { "name": "codHospede", "type": "serial", "pk": true },
+        { "name": "nome", "type": "varchar(100)", "pk": false },
+        { "name": "cpf", "type": "varchar(14)", "unique": true },
+        { "name": "telefone", "type": "varchar(15)" },
+        { "name": "email", "type": "varchar(100)" },
+        { "name": "rua", "type": "varchar(100)" },
+        { "name": "numero", "type": "varchar(10)" },
+        { "name": "bairro", "type": "varchar(50)" },
+        { "name": "cidade", "type": "varchar(50)" },
+        { "name": "uf", "type": "char(2)" }
+      ]
+    },
+    {
+      "name": "Empresa",
+      "attributes": [
+        { "name": "codEmpresa", "type": "serial", "pk": true },
+        { "name": "nome", "type": "varchar(100)" },
+        { "name": "cnpj", "type": "varchar(18)", "unique": true },
+        { "name": "telefone", "type": "varchar(15)" },
+        { "name": "email", "type": "varchar(100)" },
+        { "name": "cidade", "type": "varchar(50)" },
+        { "name": "uf", "type": "char(2)" }
+      ]
+    },
+    {
+      "name": "Funcionario",
+      "attributes": [
+        { "name": "codFuncionario", "type": "serial", "pk": true },
+        { "name": "nome", "type": "varchar(100)" },
+        { "name": "cpf", "type": "varchar(14)", "unique": true },
+        { "name": "cargo", "type": "varchar(50)" },
+        { "name": "telefone", "type": "varchar(15)" },
+        { "name": "codSupervisor", "type": "integer", "fk": true, "references": "Funcionario.codFuncionario" }
+      ]
+    },
+    {
+      "name": "Quarto",
+      "attributes": [
+        { "name": "codQuarto", "type": "serial", "pk": true },
+        { "name": "numero", "type": "varchar(10)", "unique": true },
+        { "name": "tipo", "type": "varchar(50)" },
+        { "name": "valorPadrao", "type": "numeric(10,2)" },
+        { "name": "valorMinimo", "type": "numeric(10,2)" },
+        { "name": "statusQuarto", "type": "varchar(20)" }
+      ]
+    },
+    {
+      "name": "Reserva",
+      "attributes": [
+        { "name": "codReserva", "type": "serial", "pk": true },
+        { "name": "dataReserva", "type": "date" },
+        { "name": "dataCheckInPrev", "type": "date" },
+        { "name": "dataCheckOutPrev", "type": "date" },
+        { "name": "diasPrevistos", "type": "integer" },
+        { "name": "valorTotal", "type": "numeric(10,2)" },
+        { "name": "statusReserva", "type": "varchar(20)" },
+        { "name": "codHospede", "type": "integer", "fk": true, "references": "Hospede.codHospede" },
+        { "name": "codEmpresa", "type": "integer", "fk": true, "references": "Empresa.codEmpresa" },
+        { "name": "codQuarto", "type": "integer", "fk": true, "references": "Quarto.codQuarto" }
+      ]
+    }
+  ],
+    {
+      "name": "Hospedagem",
+      "attributes": [
+        { "name": "codHospedagem", "type": "serial", "pk": true },
+        { "name": "codReserva", "type": "integer", "fk": true, "references": "Reserva.codReserva" },
+        { "name": "dataCheckIn", "type": "date" },
+        { "name": "dataCheckOut", "type": "date" },
+        { "name": "codHospede", "type": "integer", "fk": true, "references": "Hospede.codHospede" },
+        { "name": "codFuncionario", "type": "integer", "fk": true, "references": "Funcionario.codFuncionario" }
+      ]
+    },
+    {
+      "name": "Consumo",
+      "attributes": [
+        { "name": "codConsumo", "type": "serial", "pk": true },
+        { "name": "codHospedagem", "type": "integer", "fk": true, "references": "Hospedagem.codHospedagem" },
+        { "name": "descricao", "type": "varchar(100)" },
+        { "name": "quantidade", "type": "integer" },
+        { "name": "valorUnit", "type": "numeric(10,2)" },
+        { "name": "dataConsumo", "type": "date" }
+      ]
+    },
+    {
+      "name": "Servico",
+      "attributes": [
+        { "name": "codServico", "type": "serial", "pk": true },
+        { "name": "nome", "type": "varchar(100)" },
+        { "name": "valorUnit", "type": "numeric(10,2)" }
+      ]
+    },
+    {
+      "name": "ServicoUtilizado",
+      "attributes": [
+        { "name": "codServicoUtil", "type": "serial", "pk": true },
+        { "name": "codServico", "type": "integer", "fk": true, "references": "Servico.codServico" },
+        { "name": "codHospedagem", "type": "integer", "fk": true, "references": "Hospedagem.codHospedagem" },
+        { "name": "dataInicio", "type": "date" },
+        { "name": "dataFim", "type": "date" },
+        { "name": "valor", "type": "numeric(10,2)" }
+      ]
+    },
+    {
+      "name": "Pagamento",
+      "attributes": [
+        { "name": "codPagamento", "type": "serial", "pk": true },
+        { "name": "codHospedagem", "type": "integer", "fk": true, "references": "Hospedagem.codHospedagem" },
+        { "name": "dataPagamento", "type": "date" },
+        { "name": "valorPago", "type": "numeric(10,2)" },
+        { "name": "formaPagamento", "type": "varchar(30)" },
+        { "name": "tipo", "type": "varchar(20)" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Hospede_Reserva",
+      "entities": [
+        { "entity": "Hospede", "cardinality": "1" },
+        { "entity": "Reserva", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Empresa_Reserva",
+      "entities": [
+        { "entity": "Empresa", "cardinality": "1" },
+        { "entity": "Reserva", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Quarto_Reserva",
+      "entities": [
+        { "entity": "Quarto", "cardinality": "1" },
+        { "entity": "Reserva", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Reserva_Hospedagem",
+      "entities": [
+        { "entity": "Reserva", "cardinality": "1" },
+        { "entity": "Hospedagem", "cardinality": "1" }
+      ]
+    },
+    {
+      "name": "Hospede_Hospedagem",
+      "entities": [
+        { "entity": "Hospede", "cardinality": "1" },
+        { "entity": "Hospedagem", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Funcionario_Hospedagem",
+      "entities": [
+        { "entity": "Funcionario", "cardinality": "1" },
+        { "entity": "Hospedagem", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Hospedagem_Consumo",
+      "entities": [
+        { "entity": "Hospedagem", "cardinality": "1" },
+        { "entity": "Consumo", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Hospedagem_Pagamento",
+      "entities": [
+        { "entity": "Hospedagem", "cardinality": "1" },
+        { "entity": "Pagamento", "cardinality": "N" }
+      ]
+    }
+  "relationships": [
+    {
+      "name": "Reserva_Hospede",
+      "entities": [
+        { "entity": "Hospede", "cardinality": "1" },
+        { "entity": "Reserva", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Reserva_Empresa",
+      "entities": [
+        { "entity": "Empresa", "cardinality": "0..1" },
+        { "entity": "Reserva", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Reserva_Quarto",
+      "entities": [
+        { "entity": "Quarto", "cardinality": "1" },
+        { "entity": "Reserva", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Hospedagem_Reserva",
+      "entities": [
+        { "entity": "Reserva", "cardinality": "1" },
+        { "entity": "Hospedagem", "cardinality": "1" }
+      ]
+    },
+    {
+      "name": "Hospedagem_Hospede",
+      "entities": [
+        { "entity": "Hospede", "cardinality": "1" },
+        { "entity": "Hospedagem", "cardinality": "1" }
+      ]
+    },
+    {
+      "name": "Hospedagem_Funcionario",
+      "entities": [
+        { "entity": "Funcionario", "cardinality": "1" },
+        { "entity": "Hospedagem", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Consumo_Hospedagem",
+      "entities": [
+        { "entity": "Hospedagem", "cardinality": "1" },
+        { "entity": "Consumo", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "ServicoUtilizado_Servico",
+      "entities": [
+        { "entity": "Servico", "cardinality": "1" },
+        { "entity": "ServicoUtilizado", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "ServicoUtilizado_Hospedagem",
+      "entities": [
+        { "entity": "Hospedagem", "cardinality": "1" },
+        { "entity": "ServicoUtilizado", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Pagamento_Hospedagem",
+      "entities": [
+        { "entity": "Hospedagem", "cardinality": "1" },
+        { "entity": "Pagamento", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Visita_Hospede",
+      "entities": [
+        { "entity": "Hospede", "cardinality": "1" },
+        { "entity": "Visita", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Ocorrencia_Hospedagem",
+      "entities": [
+        { "entity": "Hospedagem", "cardinality": "1" },
+        { "entity": "Ocorrencia", "cardinality": "N" }
+      ]
+    },
+    {
+      "name": "Ocorrencia_Funcionario",
+      "entities": [
+        { "entity": "Funcionario", "cardinality": "1" },
+        { "entity": "Ocorrencia", "cardinality": "N" }
+      ]
+    }
+  ]
+}
